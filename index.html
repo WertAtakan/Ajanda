@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Ajanda</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="ust-bar">
+    <div class="ust-sol">
+      <div class="marka-satir">
+        <h1>Ajanda</h1>
+        <span class="sekme-rozet" id="aktif-sekme-etiket">Ana Sayfa</span>
+      </div>
+      <span id="senkron-durum" class="durum-yazi">Yerel Depolama</span>
+    </div>
+
+    <div class="menu-kapsayici">
+      <button id="btn-menu" class="uc-nokta-btn" aria-label="Menü">&#8942;</button>
+      <nav id="acilir-menu" class="acilir-menu gizli">
+        <div class="menu-grup-baslik">Görünümler</div>
+        <button class="menu-oge aktif" data-sekme="ana-sayfa">Ana Sayfa</button>
+        <button class="menu-oge" data-sekme="takvim">Takvim ve Hatırlatıcılar</button>
+        <button class="menu-oge" data-sekme="beslenme">Beslenme Günlüğü</button>
+        <button class="menu-oge" data-sekme="spor">Haftalık Spor Programı</button>
+        <div class="menu-ayrac"></div>
+        <div class="menu-grup-baslik">Veri ve Senkronizasyon</div>
+        <button class="menu-oge" id="menu-gh-ayar">GitHub Bağlantısı</button>
+        <button class="menu-oge" id="menu-gh-simdi">Şimdi Eşitle</button>
+        <button class="menu-oge" id="menu-json-indir">Yedek İndir (.JSON)</button>
+        <button class="menu-oge" id="menu-md-indir">Rapor İndir (.MD)</button>
+        <label class="menu-oge dosya-sec-etiket">
+          Yedek Yükle (.JSON)
+          <input type="file" id="dosya-yukle" accept=".json" hidden>
+        </label>
+      </nav>
+    </div>
+  </header>
+
+  <main class="icerik-alan">
+    <section id="sekme-ana-sayfa" class="sekme-gorunum aktif">
+      <div id="yaklasanlar-serit" class="yaklasanlar-kutu gizli"></div>
+
+      <div class="tarih-kontrol-bar">
+        <button id="gun-geri" class="yon-btn">&lt;</button>
+        <div class="tarih-baslik-grup">
+          <h2 id="ana-tarih-baslik"></h2>
+          <span id="ana-gun-adi" class="alt-gun-adi"></span>
+        </div>
+        <button id="gun-ileri" class="yon-btn">&gt;</button>
+        <button id="btn-bugun" class="bugun-btn">Bugün</button>
+      </div>
+
+      <div class="basari-kart">
+        <div class="basari-ust">
+          <span>Günlük Başarı Oranı</span>
+          <strong id="basari-yuzde">%0</strong>
+        </div>
+        <div class="ilerleme-ray">
+          <div id="basari-cubuk" class="ilerleme-dolgu" style="width: 0%"></div>
+        </div>
+        <div id="basari-detay" class="basari-alt-bilgi">0 / 0 tamamlandı</div>
+      </div>
+
+      <div id="ozel-gunler-kart" class="kart gizli">
+        <div class="kart-baslik">
+          <h3>Günün Hatırlatıcıları ve Özel Günler</h3>
+        </div>
+        <ul id="ana-ozel-liste" class="liste"></ul>
+      </div>
+
+      <div class="iki-sutun-izgara">
+        <div class="kart">
+          <div class="kart-baslik">
+            <h3>Günlük Plan</h3>
+          </div>
+          <form id="plan-form" class="satir-form">
+            <input type="time" id="plan-saat">
+            <input type="text" id="plan-metin" placeholder="Yapılacak ekle..." required>
+            <button type="submit">+</button>
+          </form>
+          <ul id="plan-liste" class="liste"></ul>
+        </div>
+
+        <div class="kart">
+          <div class="kart-baslik">
+            <h3>Rutin ve Alışkanlıklar</h3>
+          </div>
+          <form id="aliskanlik-form" class="satir-form">
+            <input type="text" id="aliskanlik-metin" placeholder="Yeni alışkanlık ekle..." required>
+            <button type="submit">+</button>
+          </form>
+          <ul id="aliskanlik-liste" class="liste"></ul>
+        </div>
+      </div>
+
+      <div class="iki-sutun-izgara">
+        <div class="kart">
+          <div class="kart-baslik">
+            <h3>Günün Spor Programı</h3>
+            <span id="ana-spor-gun-etiket" class="kucuk-etiket"></span>
+          </div>
+          <ul id="ana-spor-liste" class="liste"></ul>
+        </div>
+
+        <div class="kart">
+          <div class="kart-baslik">
+            <h3>Gün Notu</h3>
+          </div>
+          <textarea id="gun-notu" rows="4" placeholder="Güne dair kısa notlar..."></textarea>
+        </div>
+      </div>
+    </section>
+
+    <section id="sekme-takvim" class="sekme-gorunum">
+      <div class="takvim-duzen">
+        <div class="kart">
+          <div class="takvim-ust">
+            <button id="onceki-ay" class="yon-btn">&lt;</button>
+            <h2 id="ay-yil-baslik"></h2>
+            <button id="sonraki-ay" class="yon-btn">&gt;</button>
+          </div>
+          <div class="hafta-gunleri">
+            <span>Pzt</span><span>Sal</span><span>Çar</span><span>Per</span><span>Cum</span><span>Cmt</span><span>Paz</span>
+          </div>
+          <div id="takvim-izgara" class="takvim-izgara"></div>
+          <div class="takvim-lejant">
+            <span><i class="nokta n-plan"></i>Plan</span>
+            <span><i class="nokta n-hatirlatici"></i>Hatırlatıcı</span>
+            <span><i class="nokta n-dogum"></i>Doğum Günü</span>
+            <span><i class="nokta n-aliskanlik"></i>Alışkanlık</span>
+          </div>
+        </div>
+
+        <div class="takvim-yan-panel">
+          <div class="kart">
+            <div class="kart-baslik">
+              <h3 id="takvim-secili-baslik"></h3>
+              <button id="btn-gune-git" class="bugun-btn">Günü Aç</button>
+            </div>
+            <p class="aciklama-metin">Seçili tarihe ileriye dönük hatırlatıcı veya her yıl tekrarlanan doğum günü ekleyebilirsin.</p>
+
+            <div class="alt-bolum">
+              <h4>İleri Tarihli Hatırlatıcı Ekle</h4>
+              <form id="hatirlatici-form" class="satir-form">
+                <input type="text" id="hatirlatici-metin" placeholder="Örn: Ödev teslimi, sınav..." required>
+                <button type="submit">+</button>
+              </form>
+              <ul id="takvim-hatirlatici-liste" class="liste"></ul>
+            </div>
+
+            <div class="alt-bolum">
+              <h4>Yıllık Doğum Günü / Özel Gün Ekle</h4>
+              <form id="dogum-form" class="satir-form">
+                <input type="text" id="dogum-metin" placeholder="Örn: Ahmet Doğum Günü..." required>
+                <button type="submit">+</button>
+              </form>
+              <ul id="takvim-dogum-liste" class="liste"></ul>
+            </div>
+          </div>
+
+          <div class="kart">
+            <div class="kart-baslik">
+              <h3>Tüm Yaklaşan Hatırlatıcılar</h3>
+            </div>
+            <ul id="tum-hatirlaticilar-liste" class="liste"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="sekme-beslenme" class="sekme-gorunum">
+      <div class="tarih-kontrol-bar">
+        <button id="yemek-gun-geri" class="yon-btn">&lt;</button>
+        <div class="tarih-baslik-grup">
+          <h2 id="yemek-tarih-baslik"></h2>
+          <span class="alt-gun-adi">Günlük Yemek Kaydı</span>
+        </div>
+        <button id="yemek-gun-ileri" class="yon-btn">&gt;</button>
+        <button id="yemek-btn-bugun" class="bugun-btn">Bugün</button>
+      </div>
+
+      <div class="kart dar-kart">
+        <div class="kart-baslik">
+          <h3>Ne Yedim?</h3>
+        </div>
+        <form id="yemek-form" class="satir-form">
+          <input type="time" id="yemek-saat">
+          <input type="text" id="yemek-metin" placeholder="Öğün veya yediğin şeyi yaz..." required>
+          <button type="submit">+</button>
+        </form>
+        <ul id="yemek-liste" class="liste"></ul>
+      </div>
+    </section>
+
+    <section id="sekme-spor" class="sekme-gorunum">
+      <div class="kart">
+        <div class="kart-baslik">
+          <h3>Haftalık Sabit Spor Programı</h3>
+        </div>
+        <p class="aciklama-metin">Haftanın günlerine programını bir kez gir. Sen değiştirene kadar sabit kalır ve ilgili gün geldiğinde ana sayfada otomatik görünür.</p>
+        <div id="haftalik-spor-izgara" class="spor-hafta-izgara"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="ayar-modal" class="modal gizli">
+    <div class="modal-kutu">
+      <h3>GitHub Veri Bağlantısı</h3>
+      <p class="aciklama-metin">Bilgisayarın ve telefonun aynı özel GitHub dosyasını okuyup günceller.</p>
+      <label>GitHub Kullanıcı Adı</label>
+      <input type="text" id="gh-kullanici" placeholder="kullaniciadi">
+      <label>Özel Veri Repo Adı</label>
+      <input type="text" id="gh-repo" placeholder="ajanda-veri">
+      <label>Dosya Adı</label>
+      <input type="text" id="gh-dosya" value="veri.json">
+      <label>Personal Access Token</label>
+      <input type="password" id="gh-token" placeholder="github_pat_...">
+      <div class="modal-aksiyon">
+        <button id="btn-gh-kaydet" class="birincil-btn">Kaydet ve Bağlan</button>
+        <button id="btn-gh-kapat" class="ikincil-btn">İptal</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
